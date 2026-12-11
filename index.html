@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MK18DEV — mk18dev.cv</title>
+<meta name="description" content="S. Mohammad Masoumi — MK18DEV">
+<meta name="theme-color" content="#04070a">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'JetBrains Mono';src:url('assets/jetbrains-mono.woff2') format('woff2');font-weight:400;font-display:swap}
+:root{--mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{background:#04070a;color:#d9ffe6;font-family:var(--mono);-webkit-font-smoothing:antialiased}
+</style>
+<style>
+html.mxlock,html.mxlock body{overflow:hidden}
+#mx{display:none}
+html.js #mx{position:fixed;inset:0;z-index:99999;background:#04070a;color:#d9ffe6;
+  font-family:var(--mono);display:block;overflow:hidden;cursor:pointer;opacity:1;transition:opacity .6s ease}
+#mx.off{opacity:0;pointer-events:none}
+#mx canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+#mx #mxscene{z-index:0;transition:opacity .35s linear}
+#mx .rain{z-index:1;opacity:0;transition:opacity .28s linear}
+#mx.rainon .rain{opacity:.62}
+#mx .vig{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 48%,transparent 22%,#04070a 78%)}
+#mx .crt{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.30;
+  background:repeating-linear-gradient(0deg,rgba(180,255,205,.05) 0 1px,transparent 1px 4px)}
+#mx .ui{position:relative;z-index:4;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;opacity:0;transition:opacity .4s ease}
+#mx.uion .ui{opacity:1}
+#mx .topline{display:flex;align-items:center;gap:10px;font-size:9px;letter-spacing:.3em;color:#69a37d;direction:ltr}
+#mx .topline i{width:6px;height:6px;border-radius:50%;background:#7dffa0;box-shadow:0 0 12px #7dffa0;animation:mxp 1.3s infinite}
+@keyframes mxp{50%{opacity:.2}}
+#mx .qr{position:relative;width:min(292px,62vw,46vh);aspect-ratio:1;background:#05080a;
+  box-shadow:0 0 0 1px #14301f,0 0 44px #7dffa022;transition:box-shadow .4s}
+#mx .qr canvas{position:static;width:100%;height:100%}
+#mx .cor{position:absolute;width:16px;height:16px;border:1px solid #7dffa0;opacity:.9}
+#mx .c1{top:-1px;left:-1px;border-right:0;border-bottom:0}
+#mx .c2{top:-1px;right:-1px;border-left:0;border-bottom:0}
+#mx .c3{bottom:-1px;left:-1px;border-right:0;border-top:0}
+#mx .c4{bottom:-1px;right:-1px;border-left:0;border-top:0}
+#mx .scan{position:absolute;left:-8%;right:-8%;top:0;height:2px;opacity:0;
+  background:linear-gradient(90deg,transparent,#b6ffcb,transparent);box-shadow:0 0 22px #7dffa0}
+#mx.uion .scan{animation:mxscan 1.4s linear .1s 2}
+@keyframes mxscan{0%{top:0;opacity:.95}100%{top:100%;opacity:.2}}
+#mx .qr.done{box-shadow:0 0 0 1px #3f7d57,0 0 74px #7dffa055}
+#mx .log{width:min(310px,84vw);display:flex;flex-direction:column;gap:4px;font-size:9.5px;line-height:1.6;
+  letter-spacing:.06em;color:#6fbf8a;direction:ltr;min-height:62px}
+#mx .log b{color:#a9f5c1;font-weight:400}
+#mx .log .ok{color:#7dffa0}
+#mx .bar{width:min(310px,84vw);height:2px;background:#0d1912;position:relative;overflow:hidden}
+#mx .bar i{position:absolute;inset:0 auto 0 0;width:0;
+  background:linear-gradient(90deg,#2bd06e,#c9f24f);box-shadow:0 0 14px #7dffa0}
+#mx .foot{display:flex;justify-content:space-between;width:min(310px,84vw);font-size:8px;letter-spacing:.2em;color:#3f6c50;direction:ltr}
+#mx .big{font-size:26px;font-weight:700;letter-spacing:.02em;color:#c9f24f;opacity:0;transform:translateY(6px);transition:.35s}
+#mx .big.show{opacity:1;transform:none}
+#mx .hint{font-size:9px;letter-spacing:.06em;color:#5c8a6b}
+#mx .tag{position:absolute;z-index:4;left:0;right:0;bottom:26px;text-align:center;
+  font-size:9px;letter-spacing:.22em;color:#4e7d5f;direction:ltr;transition:opacity .3s}
+#mx .tag b{color:#8ee0a9;font-weight:400}
+@media(max-width:520px){
+  #mx .ui{gap:13px}
+  #mx .log{font-size:8.5px;min-height:56px}
+  #mx .big{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div id="mx" role="presentation" aria-label="ورود به پورتفولیو">
+  <canvas id="mxscene" aria-hidden="true"></canvas>
+  <canvas class="rain" id="mxrain" aria-hidden="true"></canvas>
+  <div class="vig"></div>
+  <div class="crt"></div>
+  <div class="tag" id="mxtag">GROWING <b>IDENTITY</b> / QR</div>
+  <div class="ui">
+    <div class="topline"><i></i><span>MK18DEV // SECURE BOOT</span></div>
+    <div class="qr" id="mxq">
+      <canvas id="mxqr" aria-hidden="true"></canvas>
+      <span class="cor c1"></span><span class="cor c2"></span><span class="cor c3"></span><span class="cor c4"></span>
+      <span class="scan"></span>
+    </div>
+    <div class="log" id="mxlog" aria-live="polite"></div>
+    <div class="bar"><i id="mxbar"></i></div>
+    <div class="foot"><span id="mxpct">000%</span><span>IDENTITY / VERIFIED</span></div>
+    <div class="big" id="mxbig">ACCESS GRANTED</div>
+    <div class="hint">کلیک یا هر کلید = رد کردن</div>
+  </div>
+</div>
+<main id="landing" dir="ltr" style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:24px">
+  <div style="font-size:11px;letter-spacing:.34em;color:#3f6c50">MK18DEV</div>
+  <h1 style="margin:0;font-size:clamp(20px,4vw,34px);letter-spacing:.02em;color:#c9f24f;font-weight:700">mk18dev.cv</h1>
+  <p style="margin:0;font-size:12px;line-height:1.9;color:#6fbf8a">S. Mohammad Masoumi<br><span style="color:#4e7d5f">SECURE BOOT / IDENTITY VERIFIED</span></p>
+  <a href="matrix/" style="margin-top:8px;font-size:11px;letter-spacing:.18em;color:#7dffa0;text-decoration:none;border:1px solid #14301f;padding:10px 18px">OPEN / MATRIX</a>
+  <a href="./?boot" style="font-size:10px;letter-spacing:.14em;color:#3f6c50;text-decoration:none">REPLAY SPLASH</a>
+</main>
+
+<script>
+(() => {
+  const mx = document.getElementById('mx');
+  if (!mx) return;
+  const force = new URLSearchParams(location.search).has('boot');
+  let seen = false;
+  try { seen = sessionStorage.getItem('mx_seen') === '1'; } catch (e) {}
+  /* splash site: always play */
+
+  const URL_TEXT = 'https://mk18dev.cv/';
+  const QRM = [
+    '111111100101101100000101001111111',
+    '100000100111100110101100101000001',
+    '101110101001001100000110001011101',
+    '101110101101000100100100101011101',
+    '101110101001111111001110001011101',
+    '100000101000011001010111101000001',
+    '111111101010101010101010101111111',
+    '000000001011110011111111000000000',
+    '101111100100101000010011101111100',
+    '010101001101110111101011001101110',
+    '001000101010111001010010100010100',
+    '101001011011010011111000110011110',
+    '111001110100001010011111000101000',
+    '000001001000110100100100110011011',
+    '010101111111000110101010011110010',
+    '001111011101011100000100111011000',
+    '110001100001010110100000010110101',
+    '100100011101100100000101101101100',
+    '111111111010011110101100011110111',
+    '010001010011001100011110101111101',
+    '001010111010000100110100111001011',
+    '101101010000000111001010000100101',
+    '100000100001001001010011111001110',
+    '100101010111110011111101010100111',
+    '100100111100111000010011111111100',
+    '000000001010010111110001100010110',
+    '111111100011001001000011101010100',
+    '100000101000111011111000100011110',
+    '101110101100001010001110111111000',
+    '101110101100011100100101010011010',
+    '101110101011111110101000001100000',
+    '100000100110100100000111100011000',
+    '111111101011011110101010110100110'
+  ];
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  root.classList.add('mxlock');
+
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const ease = p => 1 - Math.pow(1 - p, 3);
+
+  /* ================= 1. isometric QR garden + tree ================= */
+  const sc = document.getElementById('mxscene');
+  const sg = sc.getContext('2d');
+  let SW = 0, SH = 0, SDPR = 1;
+
+  const T = 33;
+  const TW = 18, TH = 9, PL = 5;
+  let S = 1, ox = 0, oy = 0;
+
+  function sizeScene() {
+    SDPR = Math.min(devicePixelRatio || 1, 2);
+    SW = sc.width = Math.floor(innerWidth * SDPR);
+    SH = sc.height = Math.floor(innerHeight * SDPR);
+    sg.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+    layoutScene();
+  }
+
+  function layoutScene() {
+    const gw = T * TW, gh = T * TH;
+    S = Math.min(innerWidth * .80 / gw, innerHeight * .46 / gh);
+    if (innerWidth < 620) S *= 1.32;
+    ox = innerWidth * .5;
+    oy = innerHeight * .675;
+  }
+
+  let seed = 20261204;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+  const trunkH = 158;
+  const canopyY = -trunkH - 66;
+  const CLUMPS = [
+    { x: 0, y: -34, r: 62 }, { x: -54, y: -2, r: 50 }, { x: 54, y: -8, r: 52 },
+    { x: -26, y: 32, r: 46 }, { x: 28, y: 28, r: 48 }, { x: 0, y: 6, r: 58 },
+    { x: -14, y: -66, r: 42 }, { x: 32, y: -50, r: 36 }, { x: -38, y: -46, r: 34 }
+  ];
+  const leaves = [];
+  for (const c of CLUMPS) {
+    const n = Math.round(c.r * c.r * 0.075);
+    for (let i = 0; i < n; i++) {
+      const a = rnd() * Math.PI * 2;
+      const rr = Math.sqrt(rnd()) * c.r;
+      const x = c.x + Math.cos(a) * rr;
+      const y = c.y + Math.sin(a) * rr * .92;
+      const edge = rr / c.r;
+      if (edge > .82 && rnd() < .55) continue;
+      leaves.push({
+        x, y, edge,
+        s: 3.2 + rnd() * 4.8,
+        ph: rnd() * Math.PI * 2,
+        t0: 700 + edge * 520 + rnd() * 600,
+        k: rnd()
+      });
+    }
+  }
+  leaves.sort((a, b) => a.y - b.y);
+  const GREENS = ['#0f5a31', '#17703d', '#1f8a4a', '#2aa757', '#46c46e', '#74e792', '#b6ff9a'];
+  const leafColor = p => GREENS[Math.floor(clamp(p) * (GREENS.length - 1))];
+
+  function diamond(x, y, hw = TW, hh = TH) {
+    sg.beginPath();
+    sg.moveTo(x, y - hh); sg.lineTo(x + hw, y);
+    sg.lineTo(x, y + hh); sg.lineTo(x - hw, y);
+    sg.closePath();
+  }
+
+  function drawGround(t) {
+    const pr = T * TW * .80;
+    sg.save();
+    sg.translate(0, 6); sg.scale(1, .46);
+    const grad = sg.createRadialGradient(0, 0, 30, 0, 0, pr);
+    grad.addColorStop(0, 'rgba(52,150,88,.22)');
+    grad.addColorStop(.6, 'rgba(28,86,52,.09)');
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    sg.fillStyle = grad;
+    sg.beginPath(); sg.arc(0, 0, pr, 0, Math.PI * 2); sg.fill();
+    sg.restore();
+
+    const maxD = Math.hypot(T / 2, T / 2);
+    for (let i = 0; i < T; i++) {
+      for (let j = 0; j < T; j++) {
+        const dark = QRM[i][j] === '1';
+        const x = (i - j) * TW;
+        const y = (i + j - (T - 1)) * TH;
+        const d = Math.hypot(i - (T - 1) / 2, j - (T - 1) / 2) / maxD;
+        const k = clamp((t - 80 - d * 560) / 340);
+        if (k <= 0) continue;
+        const yy = y - (1 - ease(k)) * 26;
+        sg.globalAlpha = k;
+
+        sg.fillStyle = dark ? '#10301f' : '#070d0a';
+        sg.beginPath();
+        sg.moveTo(x - TW, yy); sg.lineTo(x, yy + TH);
+        sg.lineTo(x, yy + TH + PL); sg.lineTo(x - TW, yy + PL);
+        sg.closePath(); sg.fill();
+        sg.beginPath();
+        sg.moveTo(x + TW, yy); sg.lineTo(x, yy + TH);
+        sg.lineTo(x, yy + TH + PL); sg.lineTo(x + TW, yy + PL);
+        sg.closePath(); sg.fill();
+
+        sg.fillStyle = dark ? '#1b5236' : '#0b1610';
+        diamond(x, yy); sg.fill();
+
+        if (dark) {
+          const pulse = clamp(1 - (t - 300 - d * 560) / 1000);
+          sg.globalAlpha = k * (.10 + pulse * .42);
+          sg.fillStyle = '#5fe08b';
+          diamond(x, yy, TW * .80, TH * .80); sg.fill();
+        }
+        sg.globalAlpha = 1;
+      }
+    }
+  }
+
+  function drawTree(t, zk) {
+    const grow = ease(clamp((t - 300) / 1150));
+    const hMax = trunkH * grow;
+    const sway = Math.sin(t * .0015) * .010;
+
+    sg.save();
+    sg.rotate(sway);
+
+    const rk = ease(clamp((t - 240) / 620));
+    if (rk > 0) {
+      sg.strokeStyle = '#33261d';
+      sg.lineWidth = 8;
+      sg.lineCap = 'round';
+      for (const a of [-1, 1]) {
+        sg.beginPath();
+        sg.moveTo(0, -3);
+        sg.quadraticCurveTo(a * 20 * rk, 4, a * 46 * rk, 15 * rk);
+        sg.stroke();
+      }
+    }
+
+    const segs = 14;
+    for (let s = 0; s < segs; s++) {
+      const p0 = s / segs, p1 = (s + 1) / segs;
+      const y0 = -hMax * p1, y1 = -hMax * p0;
+      if (y0 > 0) break;
+      const w = 34 - 17 * p0;
+      sg.fillStyle = '#3a2b20';
+      sg.fillRect(-w / 2, y0, w, (y1 - y0) + 1);
+      sg.fillStyle = '#5b4633';
+      sg.fillRect(-w / 2, y0, w * .40, (y1 - y0) + 1);
+      sg.fillStyle = '#20170f';
+      sg.fillRect(w / 2 - w * .24, y0, w * .24, (y1 - y0) + 1);
+      if (s % 3 === 1) {
+        sg.fillStyle = 'rgba(20,14,9,.55)';
+        sg.fillRect(-w / 2 + w * .3, y0 + 3, w * .3, 2);
+      }
+    }
+
+    const bk = ease(clamp((t - 760) / 860));
+    if (bk > 0) {
+      const branches = [
+        [-1, .60, 82, -46, 7], [1, .64, 78, -40, 7],
+        [-1, .74, 62, -30, 6], [1, .70, 66, -34, 6],
+        [-.4, .88, -16, -54, 5], [.4, .92, 20, -46, 5]
+      ];
+      sg.lineCap = 'round';
+      for (const br of branches) {
+        const sx = br[0], hy = br[1], dx = br[2], dy = br[3], lw = br[4];
+        const by = -hMax * hy;
+        const x0 = sx * 4, xm = x0 + dx * .55 * bk, ym = by + dy * .55 * bk;
+        const x1 = x0 + dx * bk, y1 = by + dy * bk;
+        sg.strokeStyle = '#3b2c21';
+        sg.lineWidth = lw;
+        sg.beginPath();
+        sg.moveTo(x0, by);
+        sg.quadraticCurveTo(x0 + dx * .26 * bk, by + dy * .13 * bk, xm, ym);
+        sg.stroke();
+        sg.lineWidth = lw * .62;
+        sg.beginPath();
+        sg.moveTo(xm, ym);
+        sg.quadraticCurveTo(x0 + dx * .82 * bk, by + dy * .78 * bk, x1, y1);
+        sg.stroke();
+        sg.strokeStyle = 'rgba(126,100,74,.45)';
+        sg.lineWidth = Math.max(1, lw * .20);
+        sg.beginPath();
+        sg.moveTo(x0, by - lw * .22);
+        sg.quadraticCurveTo(x0 + dx * .26 * bk, by + dy * .13 * bk - lw * .2, xm, ym - lw * .2);
+        sg.stroke();
+        if (bk > .55) {
+          const tk = ease(clamp((bk - .55) / .45));
+          sg.strokeStyle = '#33261d';
+          sg.lineWidth = Math.max(1.4, lw * .30);
+          sg.beginPath();
+          sg.moveTo(xm, ym);
+          sg.quadraticCurveTo(xm + dx * .22 * tk, ym + dy * .10 * tk - 8 * tk, xm + dx * .30 * tk, ym + dy * .30 * tk - 14 * tk);
+          sg.stroke();
+        }
+      }
+    }
+    sg.restore();
+
+    const cx = 0, cy = canopyY + (1 - grow) * 80;
+    const minY = -1, maxY = 70;
+    for (const L of leaves) {
+      const k = clamp((t - L.t0) / 320);
+      if (k <= 0) continue;
+      const e = ease(k);
+      const s = L.s * (0.3 + .7 * e);
+      const swayX = Math.sin(t * .0012 + L.ph) * (1 + L.edge * 3) * (.3 + .7 * e);
+      const x = cx + L.x * (1 + zk * .55) + swayX + zk * L.x * .9;
+      const y = cy + L.y * (0.45 + .55 * e) + (1 - e) * 14 - zk * (60 + L.edge * 120);
+
+      const tone = 0.30 + (1 - clamp((L.y - minY) / (maxY - minY))) * 0.42;
+      const p = clamp(tone * .78 + L.k * .42 - L.edge * .18);
+      sg.globalAlpha = e * .96;
+      sg.fillStyle = leafColor(p);
+      sg.fillRect(x - s / 2, y - s / 2, s, s * .94);
+      if (p > .62) {
+        sg.globalAlpha = e * .5;
+        sg.fillStyle = '#e9ffd8';
+        sg.fillRect(x - s / 2, y - s / 2, s * .40, s * .25);
+      }
+      sg.globalAlpha = 1;
+    }
+  }
+
+  const Z0 = 3000, Z1 = 3800;
+
+  function renderScene(t) {
+    sg.setTransform(SDPR, 0, 0, SDPR, 0, 0);
+    const bg = sg.createRadialGradient(innerWidth * .5, innerHeight * .44, 40,
+      innerWidth * .5, innerHeight * .5, Math.max(innerWidth, innerHeight) * .85);
+    bg.addColorStop(0, '#08110b');
+    bg.addColorStop(1, '#03060a');
+    sg.fillStyle = bg;
+    sg.fillRect(0, 0, innerWidth, innerHeight);
+
+    const zk = clamp((t - Z0) / (Z1 - Z0));
+    const zoom = 1 + ease(zk) * 11;
+
+    sg.save();
+    sg.translate(ox, oy);
+    sg.scale(S * zoom, S * zoom);
+    sg.translate(-70 * zk, 120 * zk);
+    drawGround(t);
+    sg.globalAlpha = 1 - clamp((zk - .06) / .34);
+    drawTree(t, zk);
+    sg.restore();
+
+    const gl = clamp((zk - .38) / .62);
+    if (gl > 0) {
+      const cx = innerWidth * .5, cy = innerHeight * .52;
+      const rg = sg.createRadialGradient(cx, cy, 8, cx, cy, Math.max(innerWidth, innerHeight) * .82);
+      rg.addColorStop(0, 'rgba(140,255,175,' + (0.34 * gl * (1 - zk * .25)).toFixed(3) + ')');
+      rg.addColorStop(.5, 'rgba(40,150,88,' + (0.14 * gl).toFixed(3) + ')');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      sg.fillStyle = rg;
+      sg.fillRect(0, 0, innerWidth, innerHeight);
+    }
+    if (zk > .72) {
+      sg.fillStyle = 'rgba(4,7,10,' + clamp((zk - .72) / .28) * .55 + ')';
+      sg.fillRect(0, 0, innerWidth, innerHeight);
+    }
+  }
+
+  /* ================= 2. glyph rain ================= */
+  const rv = document.getElementById('mxrain');
+  const rctx = rv.getContext('2d');
+  let cols = 0, drops = [], fs = 14, lastRain = 0, RW = 0, RH = 0;
+
+  function sizeRain() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    RW = rv.width = Math.floor(innerWidth * dpr);
+    RH = rv.height = Math.floor(innerHeight * dpr);
+    rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fs = innerWidth < 520 ? 12 : 14;
+    cols = Math.ceil(innerWidth / fs);
+    drops = Array.from({ length: cols }, () => Math.random() * -60);
+  }
+
+  const glyphs = 'アカサタナハマヤラワ0123456789MKDEV<>/\\|';
+  function rain(t) {
+    if (t - lastRain < 55) return;
+    lastRain = t;
+    rctx.fillStyle = 'rgba(4,7,10,.12)';
+    rctx.fillRect(0, 0, innerWidth, innerHeight);
+    rctx.font = fs + 'px "JetBrains Mono", monospace';
+    for (let i = 0; i < cols; i++) {
+      const ch = glyphs[(Math.random() * glyphs.length) | 0];
+      const y = drops[i] * fs;
+      rctx.fillStyle = Math.random() < .05 ? '#c9f24f' : 'rgba(125,255,160,.45)';
+      rctx.fillText(ch, i * fs, y);
+      if (y > innerHeight && Math.random() > .976) drops[i] = 0;
+      drops[i] += .55 + Math.random() * .5;
+    }
+  }
+
+  /* ================= 3. the QR card ================= */
+  const N = QRM.length, QZ = 2, TT = N + QZ * 2;
+  const qc = document.getElementById('mxqr');
+  const q = qc.getContext('2d');
+  const qdpr = Math.max(1, Math.round(Math.min(devicePixelRatio || 1, 2)));
+  const boxW = Math.round(Math.min(292, innerWidth * .60, innerHeight * .42));
+  const MOD = boxW / TT;
+
+  qc.width = Math.round(boxW * qdpr);
+  qc.height = Math.round(boxW * qdpr);
+  q.setTransform(qdpr, 0, 0, qdpr, 0, 0);
+
+  const cells = [];
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) if (QRM[y][x] === '1') cells.push({ x: x + QZ, y: y + QZ });
+  }
+
+  function drawQR(alpha) {
+    q.globalAlpha = alpha;
+    q.fillStyle = '#05080a';
+    q.fillRect(0, 0, boxW, boxW);
+    for (const c of cells) {
+      const px = Math.round(c.x * MOD), py = Math.round(c.y * MOD);
+      const ex = Math.round((c.x + 1) * MOD), ey = Math.round((c.y + 1) * MOD);
+      q.fillStyle = '#e9fff2';
+      q.fillRect(px, py, ex - px, ey - py);
+    }
+    q.globalAlpha = 1;
+  }
+
+  const parts = cells.map(c => ({
+    tx: (c.x + .5) * MOD,
+    ty: (c.y + .5) * MOD,
+    sx: Math.random() * boxW,
+    sy: -Math.random() * boxW * 1.3 - 20,
+    d: Math.random() * 380,
+    a: .3 + Math.random() * .7,
+    lime: Math.random() < .07
+  }));
+
+  function drawQRPhase(el) {
+    q.clearRect(0, 0, boxW, boxW);
+    q.fillStyle = '#05080a';
+    q.fillRect(0, 0, boxW, boxW);
+    for (const p of parts) {
+      const k = clamp((el - p.d) / 640);
+      if (k <= 0) continue;
+      const e = 1 - Math.pow(1 - k, 3);
+      const x = p.sx + (p.tx - p.sx) * e;
+      const y = p.sy + (p.ty - p.sy) * e;
+      q.globalAlpha = p.a * Math.min(1, e * 1.4);
+      q.fillStyle = p.lime ? '#c9f24f' : '#e9fff2';
+      const sz = MOD * (.5 + .5 * e);
+      q.fillRect(x - sz / 2, y - sz / 2, sz, sz);
+    }
+    q.globalAlpha = 1;
+    const k2 = clamp((el - 620) / 240);
+    if (k2 > 0) drawQR(k2);
+  }
+
+  /* ================= timeline ================= */
+  const T_UI = 3440;      // matrix takes over
+  const T_BAR = 4790;     // progress full
+  const T_BIG = 4650;
+  const T_END = 5340;
+
+  const LOGS = [
+    [120, '&gt; IGNITION / ROOTS <b>OK</b>'],
+    [420, '&gt; TRUNK + 9 BRANCHES <b>OK</b>'],
+    [800, '&gt; FOLIAGE 1,4K NODES <b>OK</b>'],
+    [1180, '&gt; FEEDING IDENTITY <b class="ok">' + URL_TEXT + '</b>']
+  ];
+
+  let started = false, done = false, t0 = 0, logIdx = 0, uiShown = false, tagHidden = false, warm = false;
+
+  function drawTagOff() {
+    if (tagHidden) return;
+    tagHidden = true;
+    document.getElementById('mxtag').style.opacity = '0';
+  }
+
+  function finish(instant) {
+    if (done) return;
+    done = true;
+    try { sessionStorage.setItem('mx_seen', '1'); } catch (e) {}
+    root.classList.remove('mxlock');
+    mx.classList.add('off');
+    setTimeout(() => { mx.remove(); document.documentElement.classList.remove('mxlock'); document.body.classList.add('landed'); }, instant ? 20 : 620);
+  }
+
+  function tick(now) {
+    if (!started || done) return;
+    const t = now - t0;
+
+    if (t < Z1) renderScene(t);
+    else if (sc.style.display !== 'none') { sc.style.display = 'none'; }
+
+    if (t > 3060) mx.classList.add('rainon');
+    if (t > 3280) sc.style.opacity = String(1 - clamp((t - 3280) / 340));
+    if (t > 3140) drawTagOff();
+
+    if (t >= T_UI) {
+      if (!uiShown) {
+        uiShown = true;
+        mx.classList.add('uion');
+        setTimeout(() => document.getElementById('mxq').classList.add('done'), 1100);
+      }
+      const el = t - T_UI;
+      drawQRPhase(el);
+      while (logIdx < LOGS.length && el >= LOGS[logIdx][0]) {
+        const d = document.createElement('div');
+        d.innerHTML = LOGS[logIdx][1];
+        document.getElementById('mxlog').appendChild(d);
+        logIdx++;
+      }
+      const pct = Math.round(clamp((t - T_UI) / (T_BAR - T_UI)) * 100);
+      document.getElementById('mxbar').style.width = pct + '%';
+      document.getElementById('mxpct').textContent = String(pct).padStart(3, '0') + '%';
+      if (t > T_BIG) document.getElementById('mxbig').classList.add('show');
+    }
+
+    if (t > 3080) { if (!warm) { warm = true; for (let r = 0; r < 22; r++) { lastRain = -99; rain(t); } } rain(t); }
+
+    if (t < T_END) requestAnimationFrame(tick);
+    else finish();
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    sizeScene();
+    sizeRain();
+    layoutScene();
+
+    if (reduce) {
+      sc.style.display = 'none';
+      mx.classList.add('rainon', 'uion');
+      drawQR(1);
+      const d = document.createElement('div');
+      d.innerHTML = 'BOOT <b>OK</b> · IDENTITY <b class="ok">VERIFIED</b>';
+      document.getElementById('mxlog').appendChild(d);
+      document.getElementById('mxbar').style.width = '100%';
+      document.getElementById('mxpct').textContent = '100%';
+      document.getElementById('mxbig').classList.add('show');
+      drawTagOff();
+      setTimeout(() => finish(), 1200);
+      return;
+    }
+
+    t0 = performance.now();
+    requestAnimationFrame(tick);
+  }
+
+  mx.addEventListener('click', () => finish(true));
+  addEventListener('keydown', () => finish(true), { once: true });
+  addEventListener('resize', () => { sizeScene(); sizeRain(); });
+
+  document.fonts && document.fonts.ready ? document.fonts.ready.then(start) : start();
+})();
+</script>
+</body>
+</html>
