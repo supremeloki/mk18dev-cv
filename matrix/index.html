@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>matrix — mk18dev.cv</title>
+<meta name="theme-color" content="#04070a">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<style>
+html,body{margin:0;padding:0;height:100%;background:#04070a;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 30%,#04070a 85%)}
+.crt{position:fixed;inset:0;pointer-events:none;opacity:.3;background:repeating-linear-gradient(0deg,rgba(180,255,205,.05) 0 1px,transparent 1px 4px)}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<div class="vig"></div><div class="crt"></div>
+<script>
+(function () {
+  var c = document.getElementById('rain');
+  var g = c.getContext('2d');
+  var dpr = Math.min(devicePixelRatio || 1, 2);
+  var size = 16, drops = [], W = 0, H = 0;
+  var glyphs = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<>*+#'.split('');
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function resize() {
+    W = c.width = Math.floor(innerWidth * dpr);
+    H = c.height = Math.floor(innerHeight * dpr);
+    c.style.width = innerWidth + 'px';
+    c.style.height = innerHeight + 'px';
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    size = Math.max(12, Math.round(innerWidth / 80));
+    var cols = Math.ceil(innerWidth / size);
+    drops = new Array(cols).fill(0).map(function () { return Math.random() * -40; });
+    g.fillStyle = '#04070a';
+    g.fillRect(0, 0, innerWidth, innerHeight);
+  }
+
+  var last = 0;
+  function frame(now) {
+    if (now - last > 60) {
+      last = now;
+      g.fillStyle = 'rgba(4,7,10,.09)';
+      g.fillRect(0, 0, innerWidth, innerHeight);
+      g.font = size + 'px "JetBrains Mono", ui-monospace, monospace';
+      for (var i = 0; i < drops.length; i++) {
+        var ch = glyphs[(Math.random() * glyphs.length) | 0];
+        var y = drops[i] * size;
+        g.fillStyle = Math.random() < 0.04 ? '#c9f24f' : '#2bd06e';
+        g.fillText(ch, i * size, y);
+        if (y > innerHeight && Math.random() > 0.975) drops[i] = -2;
+        drops[i] += 0.6;
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  addEventListener('resize', resize);
+  resize();
+  if (!reduce) requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
